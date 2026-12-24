@@ -92,9 +92,36 @@
   border-radius: 50%;
   background: var(--track-color);
 }
-.widget p.offset-note {
+.offset-help-trigger {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   color: var(--muted);
   font-size: 13px;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.offset-help-trigger:hover,
+.widget:has(.offset-help:popover-open) .offset-help-trigger { color: var(--fg); }
+.offset-help {
+  box-sizing: border-box;
+  width: min(25rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 8px 30px #0004;
+}
+.offset-help button {
+  min-height: 44px;
+  margin-block-start: 12px;
+  padding-inline: 16px;
 }
 
 .comparison {
@@ -148,17 +175,21 @@
         <p>perfecting the <em>squish</em></p>
       </header>
       <div class="row">
-        <label for="z">Relative Z-offset</label>
+        <button type="button" class="offset-help-trigger" id="offset-label" popovertarget="offset-help" aria-haspopup="dialog">Relative Z-offset</button>
         <output id="value" for="z"></output>
       </div>
+      <div class="offset-help" id="offset-help" popover role="dialog" aria-labelledby="offset-help-title" aria-describedby="offset-help-copy">
+        <h2 id="offset-help-title">Understanding relative Z-offset</h2>
+        <p id="offset-help-copy">The values shown here represent adjustments relative to an ideal nozzle height, not universal Z-offset settings. Every printer setup is different, and the ideal amount of squish can vary depending on your filament, nozzle diameter, first-layer height and build plate. Use the appearance of your first layer, rather than these numerical values, as your guide.</p>
+        <button type="button" popovertarget="offset-help" popovertargetaction="hide" autofocus>Close</button>
+      </div>
       <div class="slider-track">
-        <input id="z" type="range" min="-.12" max=".36" step=".005" value="-.09" aria-describedby="offset-note">
+        <input id="z" type="range" min="-.12" max=".36" step=".005" value="-.09" aria-labelledby="offset-label">
       </div>
       <div class="row caption">
         <span>Closer to bed</span>
         <span>Farther from bed</span>
       </div>
-      <p class="offset-note" id="offset-note">0.00 mm marks the ideal nozzle height in this illustration. The nozzle still sits above the build plate at this setting.</p>
       <svg id="diagram" viewBox="0 0 340 248" role="img" aria-label="Extrusion cross-section and top view"></svg>
       <div class="presets">
         <button data-z="-.09">Too close</button>
