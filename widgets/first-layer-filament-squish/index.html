@@ -185,6 +185,8 @@ const slider=document.getElementById('z'), diagram=document.getElementById('diag
 const presets = document.querySelectorAll('button[data-z]');
 const correctLimit = .025;
 const adhesionStart = .16;
+const profileArea = 1440;
+const circularHeight = Math.sqrt(profileArea);
 const unconstrainedDiameter = 22;
 const bedY = 174;
 const passSpacing = 60;
@@ -207,7 +209,7 @@ function roundedProfile(x, y, width, height, leftRadius, rightRadius) {
     Q${x} ${y} ${x + leftRadius} ${y} Z" fill="${filamentColor}"/>`;
 }
 
-function crossSection(y, height, width, separation, bulge, drift) {
+function crossSection(y, height, width, separation, bulge, drift, tipY) {
   const radius = Math.min(height, width) * (.4 + .1 * drift);
   if (!separation) {
     let shape = roundedProfile(65 - width / 2, y, 3 * passSpacing + width, height, radius, radius);
@@ -220,10 +222,9 @@ function crossSection(y, height, width, separation, bulge, drift) {
   }
 
   const shifts = [-16, 23, -13, 0];
-  const lifts = [0, 4, 0, 0];
   return shifts.map((shift, i) => {
     const x = 65 + i * passSpacing + shift * drift;
-    const profile = roundedProfile(x - width / 2, y - lifts[i] * drift, width, height,
+    const profile = roundedProfile(x - width / 2, i === 3 ? tipY : y, width, height,
       i === 0 ? radius : radius * separation,
       i === 3 ? radius : radius * separation);
     return i === 3 && drift ? `<g opacity="${1 - drift}">${profile}</g>` : profile;
@@ -259,7 +260,7 @@ function displacedPass(y, rowHeight, drift, i) {
     fill="none" stroke="${filamentColor}" stroke-width="${rowHeight}" stroke-linecap="round"/>`;
 }
 
-function topView(width, separation, bulge, drift) {
+function topView(width, separation, bulge, drift, lift) {
   const rowHeight = Math.min(8, width / 10);
   const ridgeStrength = smoothstep(bulge / 16);
   let shape = '';
@@ -275,10 +276,12 @@ function topView(width, separation, bulge, drift) {
       const straightPass = `<g transform="rotate(90)">${roundedProfile(
         top, -325, rowHeight, 310, i === 0 ? 1.5 : radius, i === 3 ? 1.5 : radius
       )}</g>`;
-      const displacedOpacity = smoothstep(drift / .12);
-      shape += drift
+      // The active pass starts to leave its intended path before the older passes drift.
+      const passDrift = i === 3 ? drift + (1 - drift) * .28 * smoothstep(lift / 12) : drift;
+      const displacedOpacity = smoothstep(passDrift / .12);
+      shape += passDrift
         ? `<g opacity="${1 - displacedOpacity}">${straightPass}</g>
-           <g opacity="${displacedOpacity}">${displacedPass(top + rowHeight / 2, rowHeight, drift, i)}</g>`
+           <g opacity="${displacedOpacity}">${displacedPass(top + rowHeight / 2, rowHeight, passDrift, i)}</g>`
         : straightPass;
     }
     const textureOpacity = .18 * (1 - ridgeStrength) * (1 - separation);
@@ -301,12 +304,15 @@ function render() {
   const extraOffset = Math.max(0, z - adhesionStart);
   const drift = smoothstep(extraOffset / (Number(slider.max) - adhesionStart));
   // Compress the extra travel so the existing nozzle fits the diagram at the upper end.
-  const depositedHeight = 24 + 125 * Math.min(z, adhesionStart);
-  const gap = depositedHeight + 125 * extraOffset / (1 + 5 * extraOffset);
+  const gap = 24 + 125 * (Math.min(z, adhesionStart) + extraOffset / (1 + 5 * extraOffset));
+  // Once the profile is roughly circular, extra nozzle travel opens a gap below it.
+  const depositedHeight = Math.min(gap, circularHeight);
   const y = bedY - gap;
   const h = depositedHeight + (unconstrainedDiameter - depositedHeight) * drift;
+  const lift = gap - h;
+  const liftVisible = lift >= 2;
   const separation = smoothstep((z - correctLimit) / .045);
-  const squishedWidth = Math.min(100, 1440 / depositedHeight);
+  const squishedWidth = Math.min(100, profileArea / depositedHeight);
   const naturalWidth = squishedWidth + (unconstrainedDiameter - squishedWidth) * drift;
   const w = z <= correctLimit ? Math.max(passSpacing, naturalWidth)
     : passSpacing + (naturalWidth - passSpacing) * separation;
@@ -318,13 +324,17 @@ function render() {
   value.style.color = good ? 'var(--success)' : 'var(--warn)';
   let s=`<defs><linearGradient id="metal3"><stop offset="0" stop-color="#a9803e"/><stop offset=".5" stop-color="#e7ca8d"/><stop offset="1" stop-color="#b28b48"/></linearGradient></defs><text x="12" y="15" font-size="10" fill="currentColor" opacity=".65">EXTRUSION CROSS-SECTION</text><rect x="12" y="174" width="316" height="19" rx="2" fill="#64748b"/>`;
   s+=`<path d="M217 ${y-108} H273 V${y-40} L254 ${y} H236 L217 ${y-40} Z" fill="url(#metal3)" stroke="#94713d" stroke-width="1"/><path d="M235 ${y-108} H255 V${y-44} L249 ${y-12} V${y+5} H241 V${y-12} L235 ${y-44} Z" fill="#70b6dc"/><path d="M245 ${y-90} V${y-53} M240 ${y-59} L245 ${y-53} L250 ${y-59}" fill="none" stroke="#287ca9" stroke-width="1.8"/>`;
-  s += `<g id="cross-section-filament">${crossSection(bedY - h, h, w, separation, b, drift)}</g>`;
+  s += `<g id="cross-section-filament">${crossSection(bedY - h, h, w, separation, b, drift, y)}</g>`;
   if (drift) s += looseExtrusion(y, drift);
   if(b>0)s+=`<g opacity="${smoothstep(b / 9)}"><path d="M236 ${y+5} L${236-b*.475} ${y-b} C${220-b*.25} ${y-b-5},${213-b*.3} ${y-b*.65},${218-b*.35} ${y-b*.25} Q${219-b*.5} ${y+1} ${245-w/2+7} ${y+5} Z" fill="#70b6dc"/><path d="M254 ${y+5} L${254+b*.475} ${y-b} C${270+b*.25} ${y-b-5},${277+b*.3} ${y-b*.65},${272+b*.35} ${y-b*.25} Q${271+b*.5} ${y+1} ${245+w/2-7} ${y+5} Z" fill="#70b6dc"/></g><text x="24" y="83" font-size="11" fill="#e17a60">Excess filament bulges</text><text x="24" y="97" font-size="11" fill="#e17a60">around the nozzle tip</text><path d="M24 105 H170 L${221-b*.25} ${y-b*.7}" fill="none" stroke="#e17a60" stroke-width="1.1"/><circle cx="${221-b*.25}" cy="${y-b*.7}" r="2" fill="#e17a60"/>`;
   else if (z > correctLimit) {
     const warning = smoothstep((drift - .25) / .5);
-    s += `<g opacity="${1 - warning}"><text x="22" y="85" font-size="11" fill="#e17a60">Gap between lines</text>
-      <path d="M22 93 H155 V${bedY - h * .5}" fill="none" stroke="#e17a60" stroke-width="1.1"/></g>`;
+    const annotation = liftVisible ? 'Filament lifts off the bed' : 'Gap between lines';
+    const leader = liftVisible
+      ? `M22 93 H155 L214 127 V${bedY - lift / 2} H245`
+      : `M22 93 H155 V${bedY - h * .5}`;
+    s += `<g opacity="${1 - warning}"><text x="22" y="85" font-size="11" fill="#e17a60">${annotation}</text>
+      <path d="${leader}" fill="none" stroke="#e17a60" stroke-width="1.1"/></g>`;
     if (warning) {
       const targetY = y + gap * (.4 + .35 * drift);
       s += `<g opacity="${warning}"><text x="22" y="70" font-size="11" fill="#e17a60">Poor bed adhesion</text>
@@ -334,7 +344,7 @@ function render() {
   }
   else s+=`<text x="120" y="${y-20}" text-anchor="middle" font-size="11" fill="#299b69">Smooth, fused lines</text>`;
   s+=`<text x="170" y="187" text-anchor="middle" font-size="10" fill="white">BUILD PLATE</text><text x="12" y="209" font-size="9" fill="currentColor" opacity=".7">TOP VIEW</text>`;
-  s += `<g id="top-view-filament">${topView(w, separation, b, drift)}</g>`;
+  s += `<g id="top-view-filament">${topView(w, separation, b, drift, lift)}</g>`;
   diagram.innerHTML = s;
 
   let title = 'Correct squish';
@@ -347,7 +357,9 @@ function render() {
     description = 'The nozzle is too far from the build plate to press the filament against its surface. The filament may not stick, causing it to curl, drag along with the nozzle, or land outside its intended path.';
   } else if (z > correctLimit) {
     title = 'Not enough squish';
-    description = 'Filament lines remain rounded and separated. The first layer can pull apart into individual strands.';
+    description = liftVisible
+      ? 'The deposited strands stay on the plate. Filament emerging from the nozzle can remain round and lift clear of the plate, where the nozzle can no longer press it into place.'
+      : 'Filament lines remain rounded and separated. The first layer can pull apart into individual strands.';
   }
   document.getElementById('status').textContent = title;
   document.getElementById('explanation').textContent = description;
