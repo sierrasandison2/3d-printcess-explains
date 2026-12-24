@@ -1,0 +1,72 @@
+:root {
+  --background: #faf7fc;
+  --surface: #fff;
+  --text: #241830;
+  --muted: #584761;
+  --accent: #63278a;
+  --border: #dfd3e6;
+  --radius: 1rem;
+  color: var(--text);
+  background: var(--background);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  box-sizing: border-box;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 5vw, 4rem);
+}
+
+.intro {
+  margin-block-end: clamp(2rem, 6vw, 4rem);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 7vw, 4rem);
+  color: var(--accent);
+}
+
+p {
+  max-width: 62ch;
+  margin: 0;
+}
+
+.intro p,
+.status {
+  color: var(--muted);
+}
+
+.card {
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.status {
+  margin-block-start: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}

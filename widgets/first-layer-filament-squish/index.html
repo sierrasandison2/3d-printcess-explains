@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>First-layer filament squish</title>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <style>
+
+:root { color-scheme: light dark; }
+.widget-page {
+  max-width: 792px;
+  padding: 16px;
+}
+.library-nav { margin-block-end: 12px; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #211928;
+    --accent: #e2b6fa;
+  }
+}
+
+.widget{--bg:#fff;--fg:#222;--muted:#666;--border:#ddd;--button:#f3f3f3;--active:#dedede;--warn:#b65b18;--success:#218451} @media(prefers-color-scheme:dark){.widget{--bg:#202020;--fg:#eee;--muted:#b5b5b5;--border:#484848;--button:#252525;--active:#454545;--warn:#e98b45;--success:#54b985}}.widget{box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:16px;padding:16px;display:grid;gap:12px}.widget h1{color:inherit;font-size:20px;margin:0;font-weight:600}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}label,.caption{font-size:13px;color:var(--muted)}output{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}svg{width:100%;display:block}.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}button{border:1px solid var(--border);border-radius:999px;background:var(--button);color:var(--fg);padding:9px 4px;font:inherit;font-size:13px;cursor:pointer}button[aria-pressed=true]{background:var(--active)}button:focus-visible,input:focus-visible{outline:2px solid #70b6dc;outline-offset:3px}h2{font-size:16px;margin:0 0 8px}.widget p{max-width:none;margin:0;line-height:1.5;font-size:15px}
+
+@media (max-width: 480px) {
+  .presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .presets button { min-height: 44px; }
+}
+
+.slider-track {
+  position: relative;
+  --thumb-size: 16px;
+  --track-color: #888;
+}
+.slider-track::after {
+  content: "";
+  position: absolute;
+  inset-inline: calc(var(--thumb-size) / 2);
+  top: calc(50% + 4px);
+  height: 5px;
+  background: linear-gradient(var(--muted), var(--muted))
+    var(--zero-position) center / 1px 100% no-repeat;
+  opacity: .7;
+  pointer-events: none;
+}
+#z {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+#z::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--active);
+}
+#z::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--active);
+}
+#z::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--track-color);
+}
+#z::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 0;
+  border-radius: 50%;
+  background: var(--track-color);
+}
+.widget p.offset-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.comparison {
+  margin-block-start: 8px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--border);
+}
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.comparison figure { margin: 0; }
+.comparison-photo {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+}
+/* All three originals use the same framing and dimensions. */
+.comparison-photo img {
+  position: absolute;
+  inset: -37.5% auto auto -33%;
+  width: 260%;
+  height: auto;
+  display: block;
+}
+.comparison figcaption {
+  margin-block-start: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.comparison figcaption strong {
+  display: block;
+  color: var(--fg);
+}
+@media (max-width: 540px) {
+  .comparison-grid { grid-template-columns: minmax(0, 1fr); }
+}
+  </style>
+</head>
+<body>
+  <div class="page widget-page">
+    <nav class="library-nav" aria-label="Widget library">
+      <a href="../../">Back to the widget library</a>
+    </nav>
+    <main class="widget">
+      <h1>First-layer filament squish</h1>
+      <div class="row">
+        <label for="z">Relative Z-offset</label>
+        <output id="value" for="z"></output>
+      </div>
+      <div class="slider-track">
+        <input id="z" type="range" min="-.12" max=".36" step=".005" value="-.09" aria-describedby="offset-note">
+      </div>
+      <div class="row caption">
+        <span>Closer to bed</span>
+        <span>Farther from bed</span>
+      </div>
+      <p class="offset-note" id="offset-note">0.00 mm marks the ideal nozzle height in this illustration. The nozzle still sits above the build plate at this setting.</p>
+      <svg id="diagram" viewBox="0 0 340 248" role="img" aria-label="Extrusion cross-section and top view"></svg>
+      <div class="presets">
+        <button data-z="-.09">Too close</button>
+        <button data-z="0">Just right</button>
+        <button data-z=".13">Too far</button>
+        <button data-z=".36">Much too far</button>
+      </div>
+      <section aria-live="polite">
+        <h2 id="status"></h2>
+        <p id="explanation"></p>
+      </section>
+      <p class="caption">Illustrative cross-section with exaggerated deformation, not a fluid-flow simulation. Poor adhesion is shown as one possible failure mode. The offset shown is illustrative, and actual adhesion depends on the printer, material, extrusion settings, and build plate conditions.</p>
+      <section class="comparison" aria-labelledby="comparison-heading">
+        <h2 id="comparison-heading">Real-world comparison</h2>
+        <div class="comparison-grid">
+          <figure>
+            <div class="comparison-photo">
+              <img src="images/too-close-01.jpg" width="1536" height="1023" loading="lazy" alt="White rectangular print with pronounced parallel ridges and an uneven left edge.">
+            </div>
+            <figcaption><strong>Too close:</strong> Raised ridges and uneven surface.</figcaption>
+          </figure>
+          <figure>
+            <div class="comparison-photo">
+              <img src="images/just-right-01.jpg" width="1536" height="1023" loading="lazy" alt="White rectangular print with closely fused strands forming a solid, even sheet.">
+            </div>
+            <figcaption><strong>Just right:</strong> Smooth, fused lines.</figcaption>
+          </figure>
+          <figure>
+            <div class="comparison-photo">
+              <img src="images/too-far-01.jpg" width="1536" height="1023" loading="lazy" alt="White rectangular print with dark build plate showing through between individual strands.">
+            </div>
+            <figcaption><strong>Too far:</strong> Visible gaps between strands.</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+'use strict';
+const slider=document.getElementById('z'), diagram=document.getElementById('diagram');
+const presets = document.querySelectorAll('button[data-z]');
+const correctLimit = .025;
+const adhesionStart = .16;
+const unconstrainedDiameter = 22;
+const bedY = 174;
+const passSpacing = 60;
+const filamentColor = '#70b6dc';
+const zeroPosition = -Number(slider.min) / (Number(slider.max) - Number(slider.min));
+slider.parentElement.style.setProperty('--zero-position', `${zeroPosition * 100}%`);
+
+function smoothstep(value) {
+  const t = Math.min(1, Math.max(0, value));
+  return t * t * (3 - 2 * t);
+}
+
+function roundedProfile(x, y, width, height, leftRadius, rightRadius) {
+  const right = x + width;
+  const bottom = y + height;
+  return `<path d="M${x + leftRadius} ${y} H${right - rightRadius}
+    Q${right} ${y} ${right} ${y + rightRadius} V${bottom - rightRadius}
+    Q${right} ${bottom} ${right - rightRadius} ${bottom} H${x + leftRadius}
+    Q${x} ${bottom} ${x} ${bottom - leftRadius} V${y + leftRadius}
+    Q${x} ${y} ${x + leftRadius} ${y} Z" fill="${filamentColor}"/>`;
+}
+
+function crossSection(y, height, width, separation, bulge, drift) {
+  const radius = Math.min(height, width) * (.4 + .1 * drift);
+  if (!separation) {
+    let shape = roundedProfile(65 - width / 2, y, 3 * passSpacing + width, height, radius, radius);
+    for (const x of [95, 155]) {
+      shape += `<path d="M${x - 14} ${y + 1}
+        C${x - 6} ${y + 1},${x - 7} ${y - bulge * .65},${x} ${y - bulge * .65}
+        S${x + 6} ${y + 1},${x + 14} ${y + 1} Z" fill="${filamentColor}"/>`;
+    }
+    return shape;
+  }
+
+  const shifts = [-16, 23, -13, 0];
+  const lifts = [0, 4, 0, 0];
+  return shifts.map((shift, i) => {
+    const x = 65 + i * passSpacing + shift * drift;
+    const profile = roundedProfile(x - width / 2, y - lifts[i] * drift, width, height,
+      i === 0 ? radius : radius * separation,
+      i === 3 ? radius : radius * separation);
+    return i === 3 && drift ? `<g opacity="${1 - drift}">${profile}</g>` : profile;
+  }).join('');
+}
+
+function looseExtrusion(tipY, drift) {
+  // The strand stays attached to the nozzle as the free end bends back on itself.
+  const drop = (bedY - tipY) * (.4 + .35 * drift);
+  return `<path d="M245 ${tipY}
+    C245 ${tipY + drop * .55},${245 + 48 * drift} ${tipY + drop * .66},${245 + 39 * drift} ${tipY + drop}
+    C${245 + 31 * drift} ${tipY + drop * 1.28},${245 - 14 * drift} ${tipY + drop * 1.12},${245 - 15 * drift} ${tipY + drop * .81}"
+    fill="none" stroke="${filamentColor}" stroke-width="8" stroke-linecap="round" opacity="${drift}"/>`;
+}
+
+function displacedPass(y, rowHeight, drift, i) {
+  const startShifts = [24, 58, 12, 131];
+  const endShifts = [44, 15, 59, 112];
+  const bends = [
+    [-9, -5, -2, 7, -6, -2],
+    [5, 10, 7, 3, 5, 8],
+    [-5, -8, 0, 9, -1, 2],
+    [6, 4, -3, -13, -10, -9]
+  ][i];
+  const [a, b, mid, c, d, end] = bends.map(offset => y + offset * drift);
+  const startX = 15 + rowHeight / 2 + startShifts[i] * drift;
+  const endX = 325 - rowHeight / 2 - endShifts[i] * drift;
+  const turnX = 300 + 7 * drift;
+  const middleX = 150 + (i * 9 + 8) * drift;
+  return `<path d="M${startX} ${y}
+    C${startX + 35} ${a},${middleX - 30} ${b},${middleX} ${mid}
+    C${middleX + 26} ${c},${i === 3 ? endX + (turnX - endX) * drift : endX - 28} ${d},${endX} ${end}"
+    fill="none" stroke="${filamentColor}" stroke-width="${rowHeight}" stroke-linecap="round"/>`;
+}
+
+function topView(width, separation, bulge, drift) {
+  const rowHeight = Math.min(8, width / 10);
+  const ridgeStrength = smoothstep(bulge / 16);
+  let shape = '';
+  if (!separation) {
+    shape = `<rect x="15" y="217" width="310" height="${18 + rowHeight}" rx="1.5" fill="${filamentColor}"/>`;
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const top = 217 + i * 6;
+    if (separation) {
+      // Rotate the profile so its rounded sides become the top and bottom edges.
+      const radius = 1.5 * separation;
+      const straightPass = `<g transform="rotate(90)">${roundedProfile(
+        top, -325, rowHeight, 310, i === 0 ? 1.5 : radius, i === 3 ? 1.5 : radius
+      )}</g>`;
+      const displacedOpacity = smoothstep(drift / .12);
+      shape += drift
+        ? `<g opacity="${1 - displacedOpacity}">${straightPass}</g>
+           <g opacity="${displacedOpacity}">${displacedPass(top + rowHeight / 2, rowHeight, drift, i)}</g>`
+        : straightPass;
+    }
+    const textureOpacity = .18 * (1 - ridgeStrength) * (1 - separation);
+    shape += `<path d="M19 ${top + rowHeight / 2} H321" stroke="#b5e0f4" stroke-opacity="${textureOpacity}" stroke-width=".45"/>`;
+    const ridgeY = top + rowHeight / 2;
+    const a = ridgeStrength * (i % 2 ? -.9 : 1);
+    shape += `<path d="M19 ${ridgeY + a * .3}
+      C${41 + i * 7} ${ridgeY - a * 2.8},${56 + i * 5} ${ridgeY + a * 2.4},${88 + i * 8} ${ridgeY + a * .5}
+      S${134 + i * 4} ${ridgeY - a * 2.7},${159 - i * 4} ${ridgeY - a * .55}
+      S${205 - i * 4} ${ridgeY + a * 2.9},${234 + i * 3} ${ridgeY + a * .3}
+      S${277 - i * 6} ${ridgeY - a * 2.6},321 ${ridgeY + a * .25}"
+      fill="none" stroke="#b5e0f4" stroke-linecap="round" stroke-opacity="${ridgeStrength * (.68 - i * .045)}"
+      stroke-width="${.6 + i * .12}"/>`;
+  }
+  return shape;
+}
+
+function render() {
+  const z = Number(slider.value);
+  const extraOffset = Math.max(0, z - adhesionStart);
+  const drift = smoothstep(extraOffset / (Number(slider.max) - adhesionStart));
+  // Compress the extra travel so the existing nozzle fits the diagram at the upper end.
+  const depositedHeight = 24 + 125 * Math.min(z, adhesionStart);
+  const gap = depositedHeight + 125 * extraOffset / (1 + 5 * extraOffset);
+  const y = bedY - gap;
+  const h = depositedHeight + (unconstrainedDiameter - depositedHeight) * drift;
+  const separation = smoothstep((z - correctLimit) / .045);
+  const squishedWidth = Math.min(100, 1440 / depositedHeight);
+  const naturalWidth = squishedWidth + (unconstrainedDiameter - squishedWidth) * drift;
+  const w = z <= correctLimit ? Math.max(passSpacing, naturalWidth)
+    : passSpacing + (naturalWidth - passSpacing) * separation;
+  const b = Math.max(0, (-z - correctLimit) * 260);
+  const good = Math.abs(z) <= correctLimit;
+  const value = document.getElementById('value');
+  const precision = Math.round(Math.abs(z) * 1000) % 10 === 0 ? 2 : 3;
+  value.textContent = (z > 0 ? '+' : '') + z.toFixed(precision) + ' mm';
+  value.style.color = good ? 'var(--success)' : 'var(--warn)';
+  let s=`<defs><linearGradient id="metal3"><stop offset="0" stop-color="#a9803e"/><stop offset=".5" stop-color="#e7ca8d"/><stop offset="1" stop-color="#b28b48"/></linearGradient></defs><text x="12" y="15" font-size="10" fill="currentColor" opacity=".65">EXTRUSION CROSS-SECTION</text><rect x="12" y="174" width="316" height="19" rx="2" fill="#64748b"/>`;
+  s+=`<path d="M217 ${y-108} H273 V${y-40} L254 ${y} H236 L217 ${y-40} Z" fill="url(#metal3)" stroke="#94713d" stroke-width="1"/><path d="M235 ${y-108} H255 V${y-44} L249 ${y-12} V${y+5} H241 V${y-12} L235 ${y-44} Z" fill="#70b6dc"/><path d="M245 ${y-90} V${y-53} M240 ${y-59} L245 ${y-53} L250 ${y-59}" fill="none" stroke="#287ca9" stroke-width="1.8"/>`;
+  s += `<g id="cross-section-filament">${crossSection(bedY - h, h, w, separation, b, drift)}</g>`;
+  if (drift) s += looseExtrusion(y, drift);
+  if(b>0)s+=`<g opacity="${smoothstep(b / 9)}"><path d="M236 ${y+5} L${236-b*.475} ${y-b} C${220-b*.25} ${y-b-5},${213-b*.3} ${y-b*.65},${218-b*.35} ${y-b*.25} Q${219-b*.5} ${y+1} ${245-w/2+7} ${y+5} Z" fill="#70b6dc"/><path d="M254 ${y+5} L${254+b*.475} ${y-b} C${270+b*.25} ${y-b-5},${277+b*.3} ${y-b*.65},${272+b*.35} ${y-b*.25} Q${271+b*.5} ${y+1} ${245+w/2-7} ${y+5} Z" fill="#70b6dc"/></g><text x="24" y="83" font-size="11" fill="#e17a60">Excess filament bulges</text><text x="24" y="97" font-size="11" fill="#e17a60">around the nozzle tip</text><path d="M24 105 H170 L${221-b*.25} ${y-b*.7}" fill="none" stroke="#e17a60" stroke-width="1.1"/><circle cx="${221-b*.25}" cy="${y-b*.7}" r="2" fill="#e17a60"/>`;
+  else if (z > correctLimit) {
+    const warning = smoothstep((drift - .25) / .5);
+    s += `<g opacity="${1 - warning}"><text x="22" y="85" font-size="11" fill="#e17a60">Gap between lines</text>
+      <path d="M22 93 H155 V${bedY - h * .5}" fill="none" stroke="#e17a60" stroke-width="1.1"/></g>`;
+    if (warning) {
+      const targetY = y + gap * (.4 + .35 * drift);
+      s += `<g opacity="${warning}"><text x="22" y="70" font-size="11" fill="#e17a60">Poor bed adhesion</text>
+        <path d="M22 78 H175 L${245 + 39 * drift} ${targetY}" fill="none" stroke="#e17a60" stroke-width="1.1"/>
+        <circle cx="${245 + 39 * drift}" cy="${targetY}" r="2" fill="#e17a60"/></g>`;
+    }
+  }
+  else s+=`<text x="120" y="${y-20}" text-anchor="middle" font-size="11" fill="#299b69">Smooth, fused lines</text>`;
+  s+=`<text x="170" y="187" text-anchor="middle" font-size="10" fill="white">BUILD PLATE</text><text x="12" y="209" font-size="9" fill="currentColor" opacity=".7">TOP VIEW</text>`;
+  s += `<g id="top-view-filament">${topView(w, separation, b, drift)}</g>`;
+  diagram.innerHTML = s;
+
+  let title = 'Correct squish';
+  let description = 'Adjacent filament lines fuse into a smooth, continuous sheet without gaps or raised ridges.';
+  if (z < -correctLimit) {
+    title = 'Too much squish';
+    description = 'Excess filament is forced sideways and upward around the nozzle, leaving raised ridges and a rough first layer.';
+  } else if (drift >= .5) {
+    title = 'Poor bed adhesion';
+    description = 'The nozzle is too far from the build plate to press the filament against its surface. The filament may not stick, causing it to curl, drag along with the nozzle, or land outside its intended path.';
+  } else if (z > correctLimit) {
+    title = 'Not enough squish';
+    description = 'Filament lines remain rounded and separated. The first layer can pull apart into individual strands.';
+  }
+  document.getElementById('status').textContent = title;
+  document.getElementById('explanation').textContent = description;
+  for (const button of presets) {
+    button.setAttribute('aria-pressed', String(z === Number(button.dataset.z)));
+  }
+}
+
+slider.addEventListener('input', render);
+for (const button of presets) {
+  button.addEventListener('click', () => {
+    slider.value = button.dataset.z;
+    render();
+  });
+}
+render();
+  </script>
+</body>
+</html>
